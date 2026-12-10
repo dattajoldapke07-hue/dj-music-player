@@ -8,6 +8,7 @@
   <application android:label="DJ Music Player" android:icon="@drawable/icon">
     <activity android:name=".MainActivity" android:exported="true"
         android:launchMode="singleTask"
+        android:windowSoftInputMode="adjustResize"
         android:configChanges="orientation|screenSize|keyboardHidden"
         android:theme="@android:style/Theme.Material.NoActionBar">
       <intent-filter>
