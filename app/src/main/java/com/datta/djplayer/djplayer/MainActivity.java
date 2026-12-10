@@ -90,16 +90,22 @@ public class MainActivity extends Activity {
             try {
                 JSONArray songs = new JSONArray(), lists = new JSONArray();
                 String[] cols = { MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.DATA,
-                        MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.DATE_ADDED };
+                        MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.DATE_ADDED,
+                        MediaStore.Audio.Media.ALBUM, MediaStore.Audio.Media.DURATION };
+                String where = "(" + MediaStore.Audio.Media.IS_MUSIC + " != 0 OR " + MediaStore.Audio.Media.DURATION
+                        + " >= 30000) AND " + MediaStore.Audio.Media.IS_RINGTONE + " = 0 AND "
+                        + MediaStore.Audio.Media.IS_NOTIFICATION + " = 0 AND " + MediaStore.Audio.Media.IS_ALARM + " = 0";
                 try (Cursor c = getContentResolver().query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, cols,
-                        MediaStore.Audio.Media.IS_MUSIC + " != 0", null, MediaStore.Audio.Media.TITLE + " COLLATE NOCASE")) {
+                        where, null, MediaStore.Audio.Media.TITLE + " COLLATE NOCASE")) {
                     while (c != null && c.moveToNext()) {
                         String path = c.getString(2);
                         File parent = path == null ? null : new File(path).getParentFile();
                         songs.put(new JSONObject().put("url", c.getString(0)).put("name", c.getString(1))
                                 .put("folder", parent == null ? "Other" : parent.getName())
+                                .put("path", path == null ? "" : path)
                                 .put("artist", c.getString(3) == null ? "" : c.getString(3))
-                                .put("added", c.getLong(4)));
+                                .put("album", c.getString(5) == null ? "" : c.getString(5))
+                                .put("added", c.getLong(4)).put("dur", c.getLong(6)));
                     }
                 }
                 try (Cursor c = getContentResolver().query(MediaStore.Audio.Playlists.EXTERNAL_CONTENT_URI,
