@@ -6,6 +6,8 @@ import android.content.ContentUris;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.media.MediaMetadataRetriever;
 import android.net.Uri;
 import android.os.Build;
@@ -16,6 +18,7 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.util.ArrayList;
 
@@ -33,6 +36,9 @@ public class MainActivity extends Activity {
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.addJavascriptInterface(new Bridge(), "Android");
+        getWindow().setStatusBarColor(0xFF08070D);
+        getWindow().setNavigationBarColor(0xFF08070D);
+        web.setBackgroundColor(0xFF08070D);
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
     }
@@ -142,7 +148,13 @@ public class MainActivity extends Activity {
             try {
                 r.setDataSource(MainActivity.this, songUri(id));
                 byte[] art = r.getEmbeddedPicture();
-                return art == null ? "" : "data:image/jpeg;base64," + Base64.encodeToString(art, Base64.NO_WRAP);
+                if (art == null) return "";
+                Bitmap bm = BitmapFactory.decodeByteArray(art, 0, art.length);
+                if (bm == null) return "";
+                if (bm.getWidth() > 640) bm = Bitmap.createScaledBitmap(bm, 640, 640 * bm.getHeight() / bm.getWidth(), true);
+                ByteArrayOutputStream o = new ByteArrayOutputStream();
+                bm.compress(Bitmap.CompressFormat.JPEG, 85, o);
+                return "data:image/jpeg;base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
             } catch (Exception e) {
                 return "";
             } finally {
